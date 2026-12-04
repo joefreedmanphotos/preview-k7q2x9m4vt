@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=robots content="noindex,nofollow"><title>Mock 1 — Swipe stack</title>
+<link rel=stylesheet href=../shared.css><style>
+.stage{position:absolute;inset:54px 0 0 0;overflow:hidden;touch-action:none}
+.card{position:absolute;left:20px;right:20px;top:26px;bottom:92px;border-radius:18px;overflow:hidden;background:#000;transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .45s;will-change:transform;border:0;padding:0;text-align:left}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card .cap{position:absolute;left:0;right:0;bottom:0;padding:90px 22px 24px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff}
+.cap .n{font:12px Inter;letter-spacing:.14em;opacity:.8}.cap h2{font-size:46px;line-height:1;margin:8px 0 6px;letter-spacing:-.03em}.cap p{font-size:14px;opacity:.85}
+.dots{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5}.dots i{width:5px;height:5px;border-radius:9px;background:#bbb;transition:.3s}.dots i.on{height:22px;background:#111}
+.hint{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:11px Inter;letter-spacing:.14em;color:#777}
+</style></head><body><div class=app>
+<div class=hd><a href=./ style="display:flex"><img src=../../photos/joe-mark.png alt="Joe Freedman"></a><button class=m id=menu>MENU +</button></div>
+<div class=stage id=st></div><div class=dots id=dots></div><div class=hint>&uarr; SWIPE FOR NEXT &middot; TAP TO OPEN</div>
+<div class=view id=mv style="background:#fff"><button class=bk id=mx>&times; Close</button><div class=list style="padding-top:20px" id=ml></div></div>
+</div>
+<script src=../data.js></script><script>
+const S=[['photo','Photography','Portraits, events, BTS · 5 series'],['writing','Writing','Reporting, poetry, essays, copy'],['dm','Digital Marketing','Social, creators, campaigns'],['dj','DJ','Sets and nights']];
+let cur=0;const st=document.getElementById('st'),dots=document.getElementById('dots');
+const cards=S.map((s,i)=>{const c=el('<button class=card><img src="'+IMG(D[s[0]].hero)+'"><div class=cap><div class=n>0'+(i+1)+' / 0'+S.length+'</div><h2 class=ab>'+s[1].toUpperCase()+'</h2><p>'+s[2]+'</p></div></button>');st.appendChild(c);dots.appendChild(el('<i></i>'));return c});
+function render(){cards.forEach((c,i)=>{const o=i-cur;c.style.zIndex=10-Math.abs(o);if(o<0){c.style.transform='translateY(-110%) scale(1)';c.style.opacity=0}else{const s=1-o*.07;c.style.transform='translateY('+(o*30)+'px) scale('+s+')';c.style.opacity=o>2?0:1-o*.25}});[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==cur))}
+function go(d){const n=cur+d;if(n<0||n>=S.length)return;cur=n;render()}
+let y0=0,t0=0,moved=false;st.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;t0=Date.now();moved=false},{passive:true});
+st.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-y0)>10)moved=true},{passive:true});
+st.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientY-y0;if(Math.abs(d)>40){go(d<0?1:-1)}});
+let wl=0;st.addEventListener('wheel',e=>{if(Date.now()-wl<500)return;wl=Date.now();go(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='ArrowDown')go(1);if(e.key==='ArrowUp')go(-1)});
+cards.forEach((c,i)=>c.onclick=()=>{if(moved)return;if(i!==cur){cur=i;render();return}push(section(S[i][0],'list'))});
+// menu overlay
+const mv=document.getElementById('mv'),ml=document.getElementById('ml');S.forEach((s,i)=>{const b=el('<button class=row1><b>0'+(i+1)+'</b><em>'+s[1]+'</em></button>');b.onclick=()=>{mv.classList.remove('on');popAll();cur=i;render()};ml.appendChild(b)});
+document.getElementById('menu').onclick=()=>mv.classList.toggle('on');document.getElementById('mx').onclick=()=>mv.classList.remove('on');
+render();
+</script></body></html>

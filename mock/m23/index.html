@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=robots content="noindex,nofollow"><title>Mock 2+3 — Reels and tab bar</title>
+<link rel=stylesheet href=../shared.css><style>
+.home{position:absolute;inset:54px 0 0 0;overflow-y:auto;padding:22px 0 130px}
+.sec{margin-bottom:30px}.sh{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px 12px}.sh h2{font-size:30px;line-height:1}.sh button{font:700 11px Inter;letter-spacing:.1em;color:#666;background:none;border:0}
+.rw{display:flex;gap:12px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-left:20px}.rw::-webkit-scrollbar{display:none}
+.k{flex:none;width:236px;position:relative;border-radius:10px;overflow:hidden;background:#000;scroll-snap-align:start;border:0;padding:0;color:#fff;text-align:left}
+.k img{width:236px;height:300px;object-fit:cover;display:block}.k.s img{height:236px}
+.k.w img{object-fit:contain;background:#fff}.k div{position:absolute;left:0;right:0;bottom:0;padding:40px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));font:700 15px Inter}.k div small{display:block;font:11px Arial;opacity:.85;margin-top:2px}
+.k.w div{background:linear-gradient(transparent,rgba(255,255,255,.96) 55%);color:#111}
+.prog{margin:12px 20px 0;height:3px;background:#e4e4e4;border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;width:30%;background:#111;border-radius:3px;transition:margin .1s}
+.sect{position:absolute;inset:54px 0 0 0;overflow-y:auto;display:none}.sect.on{display:block}
+.tb{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));height:64px;border-radius:20px;background:rgba(17,17,17,.95);display:flex;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:60}
+.tb button{flex:1;color:#999;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 9.5px Inter;letter-spacing:.04em;gap:5px;position:relative}
+.tb button i{width:18px;height:18px;border:2px solid currentColor;border-radius:5px}
+.tb button.on{color:#fff}.tb button.on:after{content:'';position:absolute;top:6px;width:24px;height:3px;background:#fff;border-radius:3px}
+.view{inset:54px 0 0 0;z-index:50}
+</style></head><body><div class=app>
+<div class=hd><button class=m style="padding:0" id=logo><img src=../../photos/joe-mark.png alt="Joe Freedman" style="height:17px"></button><span class=m style="font-size:11px;letter-spacing:.12em" id=lbl>HOME</span></div>
+<div class=home id=home></div><div id=sects></div>
+<div class=tb id=tb></div></div>
+<script src=../data.js></script><script>
+const T=[['home','Home'],['photo','Photo'],['writing','Writing'],['dm','Marketing'],['dj','DJ']];
+const tb=document.getElementById('tb'),home=document.getElementById('home'),sects=document.getElementById('sects');
+function reel(k){const d=D[k];const sec=el('<div class=sec><div class=sh><h2 class=ab>'+d.title+'</h2><button>SEE ALL &rarr;</button></div><div class=rw></div><div class=prog><i></i></div></div>');const rw=sec.querySelector('.rw');
+ const items=k==='photo'?d.cats.map(c=>({t:c.n,m:c.c+' photos',i:c.cover,cat:c})):d.items.filter(x=>x.t||k==='dj').slice(0,6);
+ items.forEach((x,idx)=>{const b=el('<button class="k'+(k==='dm'?' s':'')+(x.w?' w':'')+'"><img src="'+IMG(x.i)+'" loading="lazy">'+(x.t?'<div>'+x.t+(x.m?'<small>'+x.m+'</small>':'')+'</div>':'')+'</button>');b.onclick=()=>{if(x.cat)push(gallery(x.cat));else if(k==='dj'||k==='dm')openLB(d.items.map(y=>IMG(y.i)),d.items.findIndex(y=>y.i===x.i));else show(k)};rw.appendChild(b)});
+ const p=sec.querySelector('.prog i');rw.addEventListener('scroll',()=>{const m=rw.scrollWidth-rw.clientWidth;const f=m?rw.scrollLeft/m:0;p.style.width=(30+f*70)+'%'});
+ sec.querySelector('.sh button').onclick=()=>show(k);return sec}
+['photo','writing','dm','dj'].forEach(k=>home.appendChild(reel(k)));
+T.forEach(([k,n],i)=>{const b=el('<button data-k="'+k+'"><i></i>'+n.toUpperCase()+'</button>');b.onclick=()=>show(k);tb.appendChild(b);if(k!=='home'){const s=el('<div class=sect id="s-'+k+'"></div>');s.appendChild(section(k,'grid'));sects.appendChild(s)}});
+function show(k){popAll();home.style.display=k==='home'?'block':'none';[...sects.children].forEach(s=>s.classList.toggle('on',s.id==='s-'+k));[...tb.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));document.getElementById('lbl').textContent=T.find(t=>t[0]===k)[1].toUpperCase();const sc=k==='home'?home:document.getElementById('s-'+k);if(sc)sc.scrollTop=0}
+document.getElementById('logo').onclick=()=>show('home');show('home');
+</script></body></html>
